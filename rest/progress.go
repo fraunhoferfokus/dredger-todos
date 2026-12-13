@@ -5,11 +5,10 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/r3labs/sse/v2"
+
 	"dredgerTodos/core"
 	"dredgerTodos/core/log"
-	"dredgerTodos/sse"
-
-	ssev2 "github.com/r3labs/sse/v2"
 )
 
 // learn medium duration
@@ -36,7 +35,7 @@ func ProgressPico(context string, f func()) {
 	}()
 
 	v := 0
-	sse.SseServer.Publish("progress", &ssev2.Event{
+	core.SseServer.Publish("progress", &sse.Event{
 		Event: []byte("Progress"),
 		Data:  []byte(picoNull),
 	})
@@ -47,19 +46,19 @@ func ProgressPico(context string, f func()) {
 		case <-time.After(500 * time.Millisecond):
 			v = v + 5
 			if v > duration && v <= duration+5 {
-				sse.SseServer.Publish("progress", &ssev2.Event{
+				core.SseServer.Publish("progress", &sse.Event{
 					Event: []byte("Progress"),
 					Data:  []byte(picoEndless),
 				})
 			} else if v < duration {
-				sse.SseServer.Publish("progress", &ssev2.Event{
+				core.SseServer.Publish("progress", &sse.Event{
 					Event: []byte("Progress"),
 					Data:  []byte(fmt.Sprintf(picoProgress, v)),
 				})
 			}
 		}
 	}
-	sse.SseServer.Publish("progress", &ssev2.Event{
+	core.SseServer.Publish("progress", &sse.Event{
 		Event: []byte("Progress"),
 		Data:  []byte(picoEmpty),
 	})
@@ -101,7 +100,7 @@ func ProgressBootstrap(context string, f func(), labels ...string) {
 	}()
 
 	v := 0
-	sse.SseServer.Publish("progress", &ssev2.Event{
+	core.SseServer.Publish("progress", &sse.Event{
 		Event: []byte("Progress"),
 		Data:  []byte(bsNull),
 	})
@@ -112,20 +111,20 @@ func ProgressBootstrap(context string, f func(), labels ...string) {
 		case <-time.After(500 * time.Millisecond):
 			v = v + 5
 			if v >= duration {
-				sse.SseServer.Publish("progress", &ssev2.Event{
+				core.SseServer.Publish("progress", &sse.Event{
 					Event: []byte("Progress"),
 					Data:  []byte(fmt.Sprintf(bsEndless, msg)),
 				})
 			} else {
 				label := labels[(v/(duration/nbOfIntervals))+1]
-				sse.SseServer.Publish("progress", &ssev2.Event{
+				core.SseServer.Publish("progress", &sse.Event{
 					Event: []byte("Progress"),
 					Data:  []byte(fmt.Sprintf(bsProgress, v, v, label)),
 				})
 			}
 		}
 	}
-	sse.SseServer.Publish("progress", &ssev2.Event{
+	core.SseServer.Publish("progress", &sse.Event{
 		Event: []byte("Progress"),
 		Data:  []byte(bsEmpty),
 	})

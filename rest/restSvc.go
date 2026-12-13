@@ -1,7 +1,7 @@
 // Edit this file, as it is a specific for your service
 package rest
 
-import "github.com/labstack/echo/v4"
+import "github.com/labstack/echo/v5"
 
 func newHandlerExt(e *echo.Echo) {
 	// g := e.Group("")

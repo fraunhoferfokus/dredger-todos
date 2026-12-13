@@ -3,17 +3,19 @@ package publishers
 
 import (
 	"dredgerTodos/async"
+	"dredgerTodos/core/log"
+	"dredgerTodos/entities"
+
 	"encoding/json"
 	"fmt"
-	//noch an core logger anpassen
 )
 
-func PublishDeleteTodo(v any) error {
-	// next line depends on contentType
-	data, err := json.Marshal(v)
+func PublishDeleteTodo(v entities.MsgDeleteToDo) error {
+	data, err := json.Marshal(v) // TODO adapt to contentType
 	if err != nil {
+		log.Debug().Any("MsgDeleteToDoObject", data).Msg("Marshalling error in PublishDeleteTodo")
 		return fmt.Errorf("Marshalling error")
 	}
 
-	return async.NC.Publish("todos.deletetodo", data)
+	return async.NC.Publish("todos.deleteToDo", data)
 }

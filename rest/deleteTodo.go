@@ -11,12 +11,12 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	"github.com/nicksnyder/go-i18n/v2/i18n"
 )
 
 // Delete todo item.
-func DeleteTodo(c echo.Context) error {
+func DeleteTodo(c *echo.Context) error {
 	// trace span
 	ctx := c.Request().Context()
 	ctx, span := tracing.Tracer.Start(ctx, "logMessage")

@@ -4,10 +4,10 @@ package rest
 import (
 	"net/http"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // Returns ready-state of the service
-func GetReady(c echo.Context) error {
+func GetReady(c *echo.Context) error {
 	return c.String(http.StatusOK, "I'm ready.")
 }

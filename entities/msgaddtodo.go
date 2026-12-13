@@ -2,7 +2,7 @@
 package entities
 
 type MsgAddToDo struct {
-	Task  string `json:"Task" yaml:"Task" xml:"Task"`
-	Done  bool   `json:"Done" yaml:"Done" xml:"Done"`
-	Label string `json:"Label" yaml:"Label" xml:"Label"`
+	Done  bool   `json:"Done" yaml:"Done" xml:"Done" form:"Done"`
+	Label string `json:"Label" yaml:"Label" xml:"Label" form:"Label"`
+	Task  string `json:"Task" yaml:"Task" xml:"Task" form:"Task"`
 }

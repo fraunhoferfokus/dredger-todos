@@ -8,11 +8,11 @@ import (
 
 	"net/http"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 // service call slow
-func SlowCall(c echo.Context) error {
+func SlowCall(c *echo.Context) error {
 	// trace span
 	ctx := c.Request().Context()
 	ctx, span := tracing.Tracer.Start(ctx, "logMessage")

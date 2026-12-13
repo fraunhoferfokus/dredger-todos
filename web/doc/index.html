@@ -40,7 +40,7 @@
         <td>todos</td>
         <td>todos</td>
         <td></td>
-        <td><ul><li>toDo</li><li>id</li></ul></td>
+        <td><ul><li>addToDo</li><li>doneToDo</li><li>deleteToDo</li></ul></td>
       </tr>
     
   </table>
@@ -54,19 +54,11 @@
     <tr><th>Name</th><th>Action</th><th>Channel</th><th>Description</th><th>Messages</th></tr>
     
       <tr>
-        <td>publishAddTodo</td>
-        <td>send</td>
-        <td>todos</td>
-        <td>Publishes new todo</td>
-        <td><ul><li>toDo</li></ul></td>
-      </tr>
-    
-      <tr>
         <td>receiveAddToDo</td>
         <td>receive</td>
         <td>todos</td>
         <td>Receives new todo</td>
-        <td><ul><li>toDo</li></ul></td>
+        <td><ul><li>addToDo</li></ul></td>
       </tr>
     
       <tr>
@@ -74,7 +66,7 @@
         <td>send</td>
         <td>todos</td>
         <td>Publishes todos and changes</td>
-        <td><ul><li>id</li></ul></td>
+        <td><ul><li>deleteToDo</li></ul></td>
       </tr>
     
       <tr>
@@ -82,7 +74,7 @@
         <td>receive</td>
         <td>todos</td>
         <td>Receives new todo</td>
-        <td><ul><li>id</li></ul></td>
+        <td><ul><li>deleteToDo</li></ul></td>
       </tr>
     
       <tr>
@@ -90,7 +82,7 @@
         <td>send</td>
         <td>todos</td>
         <td>Toggle done flag of a todo item</td>
-        <td><ul><li>id</li></ul></td>
+        <td><ul><li>doneToDo</li></ul></td>
       </tr>
     
       <tr>
@@ -98,7 +90,15 @@
         <td>receive</td>
         <td>todos</td>
         <td>Toggle done flag of a todo item</td>
-        <td><ul><li>id</li></ul></td>
+        <td><ul><li>doneToDo</li></ul></td>
+      </tr>
+    
+      <tr>
+        <td>publishAddTodo</td>
+        <td>send</td>
+        <td>todos</td>
+        <td>Publishes new todo</td>
+        <td><ul><li>addToDo</li></ul></td>
       </tr>
     
   </table>
@@ -109,25 +109,36 @@
 <section>
   <h2>Messages</h2>
   
-    <h3 id="MsgToDo">MsgToDo</h3>
+    <h3 id="MsgAddToDo">MsgAddToDo</h3>
     <p><em>Task to do</em></p>
     <p>A single task</p>
     <p>Content type: <code>application/json</code></p>
     
       <table>
         <tr><th>Property</th><th>Type</th></tr>
-        <tr><td>Task</td><td>string</td></tr><tr><td>Done</td><td>boolean</td></tr><tr><td>Listname</td><td>string</td></tr>
+        <tr><td>Label</td><td>string</td></tr><tr><td>Task</td><td>string</td></tr><tr><td>Done</td><td>boolean</td></tr>
       </table>
     
   
-    <h3 id="MsgId">MsgId</h3>
-    <p><em>Id of a task</em></p>
-    <p>The internal id of a task in a shared list</p>
+    <h3 id="MsgDoneToDo">MsgDoneToDo</h3>
+    <p><em>Id of the task of which to toggle the done state</em></p>
+    <p>The internal id of the task in the shared list to toggle the done state</p>
     <p>Content type: <code>application/json</code></p>
     
       <table>
         <tr><th>Property</th><th>Type</th></tr>
-        <tr><td>Listname</td><td>string</td></tr><tr><td>Id</td><td>integer</td></tr>
+        <tr><td>Label</td><td>string</td></tr><tr><td>Id</td><td>integer</td></tr>
+      </table>
+    
+  
+    <h3 id="MsgDeleteToDo">MsgDeleteToDo</h3>
+    <p><em>Id of the task to delete</em></p>
+    <p>The internal id of a task to delete in the shared list</p>
+    <p>Content type: <code>application/json</code></p>
+    
+      <table>
+        <tr><th>Property</th><th>Type</th></tr>
+        <tr><td>Label</td><td>string</td></tr><tr><td>Id</td><td>integer</td></tr>
       </table>
     
   

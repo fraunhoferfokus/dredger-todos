@@ -4,29 +4,26 @@ package subscribers
 import (
 	"dredgerTodos/core/log"
 	"dredgerTodos/entities"
-	"dredgerTodos/usecases/messages"
-
 	"encoding/json"
 
 	"github.com/nats-io/nats.go"
 )
 
 func ReceiveDeleteToDo(nc *nats.Conn) *nats.Subscription {
-	// Subscribe to "todos.deletetodo"
-	Sub, err := nc.Subscribe("todos.deletetodo", func(msg *nats.Msg) {
+	// Subscribe to "todos.deleteToDo"
+	Sub, err := nc.Subscribe("todos.deleteToDo", func(msg *nats.Msg) {
 		var data entities.MsgDeleteToDo
 		err := json.Unmarshal(msg.Data, &data)
 		if err != nil {
-			log.Error().Err(err).Msg("Unmarshalling DeleteToDo failded")
+			log.Error().Err(err).Msg("Unmarshalling MsgDeleteToDo for deleteToDo in receiveDeleteToDo failded")
 			return
 		}
-		// business logic
-		messages.DeleteTodoMsg(data.Label, data.Id)
+
+		// buisness logic
 	})
 	if err != nil {
-		log.Error().Err(err).Msg("NATS subscribe to todos.deletetodo failed")
+		log.Error().Err(err).Msg("NATS subscribe to todos.deleteToDo failed")
 		return nil
 	}
-
 	return Sub
 }

@@ -9,18 +9,23 @@ import (
 	"dredgerTodos/core/log"
 	"dredgerTodos/core/tracing"
 	"embed"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
 
 	"dredgerTodos/rest"
 	"dredgerTodos/rest/middleware"
 
 	"context"
+	"crypto/tls"
 	"dredgerTodos/web"
 	_ "embed"
 	"flag"
 
-	"github.com/labstack/echo-contrib/echoprometheus"
-	"github.com/labstack/echo/v4"
-	echoMiddleware "github.com/labstack/echo/v4/middleware"
+	"github.com/labstack/echo-contrib/v5/echoprometheus"
+	"github.com/labstack/echo/v5"
+	echoMiddleware "github.com/labstack/echo/v5/middleware"
 	// "go.opentelemetry.io/contrib/instrumentation/github.com/labstack/echo/otelecho"
 )
 
@@ -28,8 +33,25 @@ import (
 var embeddedFS embed.FS
 
 func main() {
+	// Create contexts (for shutdown)
+	echoCtx, echoCancel := context.WithCancel(context.Background()) // context only for echo
+	defer echoCancel()                                              // cancel echo when main ends (should not happen, just in case)
+	ctx, cancel := context.WithCancel(context.Background())         // context for everything else
+	defer cancel()                                                  // cancel everything when main ends
+	// Create shutdown listener
+	go func() {
+		sig := make(chan os.Signal, 1)
+		signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
+
+		<-sig
+		log.Info().Msg("main received shutdown signal")
+		cancel() // trigger shutdown of everything else
+		core.SseServer.Close()
+		echoCancel() // trigger shutdown echo
+	}()
+
 	flag.Parse()
-	log.Setup(core.AppConfig.Name, core.Service, core.AppConfig.LogFile, core.AppConfig.LokiServer, core.AppConfig.LokiKey, core.AppConfig.LokiLabels, core.AppConfig.LokiBuffersize, core.AppConfig.LokiMaxDelay, core.AppConfig.Debug)
+	log.Setup(core.AppConfig.Name, core.Service, core.AppConfig.LogFile, core.AppConfig.LogJson, core.AppConfig.LokiServer, core.AppConfig.LokiKey, core.AppConfig.LokiLabels, core.AppConfig.LokiBuffersize, core.AppConfig.LokiMaxDelay, core.AppConfig.Debug)
 
 	// init Opentelemetry
 	if core.AppConfig.Tracing {
@@ -44,18 +66,27 @@ func main() {
 		}()
 	}
 
-	mainSvc()
-
 	log.Info().Str("port", core.AppConfig.PortNb).Msg("Starting web service")
 
 	// start echo server
 	e := echo.New()
-	e.Use(echoprometheus.NewMiddleware(core.AppConfig.Service)) // adds middleware to gather metrics
+	e.Use(echoprometheus.NewMiddleware(core.AppConfig.Service)) // add middleware to gather metrics
+	e.Use(middleware.CORSConfigFromEnv())                       // set custom cors config
+	// add csrf config if enabled
+	if core.AppConfig.CsrfActive {
+		log.Info().Msg("Starting with CSRF protection")
+		e.Use(echoMiddleware.CSRFWithConfig(middleware.GetCSRFConfig()))
+	} else {
+		log.Info().Msg("Starting WITHOUT CSRF protection")
+	}
 
-	e.Use(echoMiddleware.CORS())
+	// custom main, start async so it can wait on shutdown signal for cleanup
+	go mainSvc(ctx, cancel, e)
+
+	// add middleware
 	e.Use(middleware.LoggerHandler)
 	// e.Use(otelecho.Middleware(core.AppConfig.Sid))
-	e.Use(middleware.PolicyHandler) // Policy Enforcement Point to check access
+	// e.Use(middleware.PolicyHandler) // Policy Enforcement Point to check access
 
 	e.GET("/metrics", echoprometheus.NewHandler()) // adds route to serve gathered metrics
 	rest.NewHandler(e)
@@ -80,9 +111,30 @@ func main() {
 	e.StaticFS("/images/", echo.MustSubFS(web.Images, "images"))
 	e.StaticFS("/", echo.MustSubFS(web.Public, "public"))
 
+	// Start echo server (with or without TLS)
+	var echoErr error
 	if core.AppConfig.CertPem != "" && core.AppConfig.KeyPem != "" {
-		e.Logger.Fatal(e.StartTLS(":"+core.AppConfig.PortNb, []byte(core.AppConfig.CertPem), []byte(core.AppConfig.KeyPem)))
+		sc := echo.StartConfig{
+			Address:   ":443",
+			TLSConfig: &tls.Config{},
+			// core.AppConfig.CertPem), core.AppConfig.KeyPem
+		}
+		log.Info().Msg("Starting echo server with TLS")
+		echoErr = sc.Start(echoCtx, e)
 	} else {
-		e.Logger.Fatal(e.Start(":" + core.AppConfig.PortNb))
+		log.Info().Msg("Found no TLS certificates, STARTING WITHOUT TLS")
+		echoErr = e.Start(":" + core.AppConfig.PortNb)
 	}
+
+	// Log shutdown info
+	switch echoErr {
+	case nil:
+		log.Info().Msg("Echo server stopped cleanly")
+	case http.ErrServerClosed:
+		log.Info().Msg("Echo server shutdown")
+	default:
+		log.Error().Err(echoErr).Msg("Echo server failed")
+	}
+
+	log.Info().Msg("main exited")
 }

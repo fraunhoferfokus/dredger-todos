@@ -39,10 +39,10 @@ sbom-build:
 # Upload SBOM files
 sbom: sbom-build
     curl -X "POST" "http://dependency-track-api.${DEPENDENCY_TRACK_SERVER}/api/v1/bom" \
-    	-H "Content-Type:multipart/form-data" \
-    	-H "X-Api-Key:${DEPENDENCY_TRACK}" \
-    	-F "projectName={{ program }}/dredger-todos" \
-    	-F "bom=@sbom.json"
+        -H "Content-Type:multipart/form-data" \
+        -H "X-Api-Key:${DEPENDENCY_TRACK}" \
+        -F "projectName={{ program }}/dredger-todos" \
+        -F "bom=@sbom.json"
 
 # Create local container image
 docker-build:

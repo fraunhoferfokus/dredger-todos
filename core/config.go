@@ -4,15 +4,12 @@ package core
 import (
 	"dredgerTodos/core/log"
 	"flag"
-
-	//"strings"
 	"os"
 
 	"github.com/gobeam/stringy"
 	uuid "github.com/google/uuid"
 	"github.com/joho/godotenv"
 	"github.com/kelseyhightower/envconfig"
-	"github.com/nats-io/nats.go"
 )
 
 type Config struct {
@@ -27,8 +24,8 @@ type Config struct {
 	ApiKeys             []string `default:"" split_words:"true"`
 	SessionKey          string   `default:"" split_words:"true"`
 	Host                string   `ignored:"true"`
-	NatsUrl             string   `default:"" split_words:"true"`
 	User                string
+	Home                string            `ignored:"true"`
 	Policy              string            `default:""`
 	OpaSvc              string            `default:""`
 	Realm               string            `default:""`
@@ -39,6 +36,7 @@ type Config struct {
 	CertPem             string            `default:"" split_words:"true"`
 	KeyPem              string            `default:"" split_words:"true"`
 	LogFile             string            `default:"" split_words:"true"`
+	LogJson             bool              `default:"false" split_words:"true"`
 	LokiServer          string            `default:"" split_words:"true"`
 	LokiUser            string            `default:"" split_words:"true"`
 	LokiPassword        string            `default:"" split_words:"true"`
@@ -53,6 +51,7 @@ type Config struct {
 	ProgressDuration    int               `default:"100" split_words:"true"`
 	RapidocDoc          bool              `default:"false" split_words:"true"`
 	ElementsDoc         bool              `default:"false" split_words:"true"`
+	CsrfActive          bool              `default:"false" split_words:"true"`
 	ConfigExt
 }
 
@@ -64,6 +63,7 @@ func init() {
 	AppConfig.Service = Service
 	AppConfig.Host, _ = os.Hostname()
 	AppConfig.User = os.Getenv("USER")
+	AppConfig.Home, _ = os.UserHomeDir()
 	AppConfig.Sid = uuid.Must(uuid.NewV7()).String()
 
 	// parse command line arguments
@@ -77,7 +77,7 @@ func init() {
 	// extend custom flags
 	initFlags()
 
-	//    flag.Parse()
+	flag.Parse()
 	AppConfig.Args = flag.Args()
 
 	if AppConfig.Name == "" {
@@ -87,11 +87,7 @@ func init() {
 		AppConfig.Title = AppConfig.Name
 	}
 
-	if AppConfig.NatsUrl == "" {
-		AppConfig.NatsUrl = nats.DefaultURL
-	}
-
-	log.Setup(AppConfig.Name, Service, AppConfig.LogFile, AppConfig.LokiServer, AppConfig.LokiKey, AppConfig.LokiLabels, AppConfig.LokiBuffersize, AppConfig.LokiMaxDelay, AppConfig.Debug)
+	log.Setup(AppConfig.Name, Service, AppConfig.LogFile, AppConfig.LogJson, AppConfig.LokiServer, AppConfig.LokiKey, AppConfig.LokiLabels, AppConfig.LokiBuffersize, AppConfig.LokiMaxDelay, AppConfig.Debug)
 
 	log.Debug().Str("name", AppConfig.Name).Any("environment", os.Environ()).Msg("Got environment")
 
@@ -105,9 +101,9 @@ func init() {
 		log.Fatal().Err(err).Str("name", stringy.New(AppConfig.Name).SnakeCase("?", "").ToUpper()).Msg("Couldn't read environment settings")
 	}
 
-	//    flag.Parse()
+	flag.Parse()
 
-	log.Setup(AppConfig.Name, Service, AppConfig.LogFile, AppConfig.LokiServer, AppConfig.LokiKey, AppConfig.LokiLabels, AppConfig.LokiBuffersize, AppConfig.LokiMaxDelay, AppConfig.Debug)
+	log.Setup(AppConfig.Name, Service, AppConfig.LogFile, AppConfig.LogJson, AppConfig.LokiServer, AppConfig.LokiKey, AppConfig.LokiLabels, AppConfig.LokiBuffersize, AppConfig.LokiMaxDelay, AppConfig.Debug)
 
 	//  print app version
 	if AppConfig.Version {

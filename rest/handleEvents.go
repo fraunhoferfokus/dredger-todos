@@ -2,16 +2,15 @@
 package rest
 
 import (
-	"dredgerTodos/sse"
+	"dredgerTodos/core"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
+	"github.com/r3labs/sse/v2"
 )
 
-var HandleEvents echo.HandlerFunc
-
 func init() {
-	sse.SseServer.CreateStream("progress")
-	sse.SseServer.CreateStream("notice")
-	handleEventsSvc()
-	HandleEvents = echo.WrapHandler(sse.SseServer)
+	core.SseServer = sse.New()
+	core.SseServer.CreateStream("progress")
+	core.SseServer.CreateStream("notice")
+	core.HandleEvents = echo.WrapHandler(core.SseServer)
 }

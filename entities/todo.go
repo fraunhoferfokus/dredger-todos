@@ -3,12 +3,11 @@ package entities
 
 import (
 	"fmt"
-	//"regexp"
 )
 
 type ToDo struct {
-	Done bool   `json:"done,omitempty" yaml:"done,omitempty" xml:"done,omitempty"`
-	Task string `json:"task,omitempty" yaml:"task,omitempty" xml:"task,omitempty"`
+	Done bool   `json:"done,omitempty" yaml:"done,omitempty" xml:"done,omitempty" form:"done"`
+	Task string `json:"task,omitempty" yaml:"task,omitempty" xml:"task,omitempty" form:"task"`
 }
 
 func (v *ToDo) Validate() error {

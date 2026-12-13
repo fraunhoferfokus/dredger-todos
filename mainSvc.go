@@ -1,7 +1,28 @@
 // Edit this file, as it is a specific for your service
 package main
 
-func mainSvc() {
+import (
+	"context"
+	"dredgerTodos/core/log"
+
+	"github.com/labstack/echo/v5"
+)
+
+func mainSvc(ctx context.Context, cancel context.CancelFunc, e *echo.Echo) {
+	/***** Start Services *****/
 	// Add your own evaluation of the flags for additional commands
 	// Add your own service running concurrent with the echo web service
+	// e.Use(middleware.PolicyHandler) // Policy Enforcement Point to check access
+
+	// Use custom authentication extension hooks
+	// middleware.ExtCheckAuthHook = func(c *echo.Context) (role string, authorized bool) {}
+	// middleware.ExtAuthServiceActive = func() bool {}
+
+	/***** Shutdown Handling ******/
+	<-ctx.Done() // wait for shutdown signal via context
+	log.Info().Msg("mainSvc received shutdown signal")
+
+	// Stop you custom running services here
+
+	log.Info().Msg("mainSvc exited")
 }

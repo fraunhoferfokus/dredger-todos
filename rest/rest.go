@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/gorilla/sessions"
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 )
 
 var sessionStore *sessions.CookieStore
@@ -17,16 +17,16 @@ func init() {
 	sessionStore = sessions.NewCookieStore([]byte(core.AppConfig.SessionKey))
 }
 
-func getSession(c echo.Context) (*sessions.Session, error) {
-	session, err := sessionStore.Get(c.Request(), "session")
+func getSession(c *echo.Context) (*sessions.Session, error) {
+	session, err := sessionStore.Get((*c).Request(), core.AppConfig.SessionKey)
 	if err != nil || session.IsNew {
 		id := uuid.Must(uuid.NewV7()).String()
-		log.Info().Str("id", id).Msg("New session")
+		log.Info().Str("session", id).Msg("New session")
 		session.Values["id"] = id
 		//
 		// set your default session state
 		//
-		err = session.Save(c.Request(), c.Response())
+		err = session.Save((*c).Request(), (*c).Response())
 		if err != nil {
 			log.Error().Err(err).Msg("writing session store failed")
 			return nil, err
@@ -45,60 +45,62 @@ func NewHandler(e *echo.Echo) {
 	// 		e.Logger.Fatal(err)
 	// 	}
 	// 	g.Use(middleware.Validation(spec, e))
-	//     e.HTTPErrorHandler = func(err error, c echo.Context) {
+	//     e.HTTPErrorHandler = func(err error, c *echo.Context) {
 	//         switch err := err.(type) {
 	//         // in case ValidationError just send the message
 	//         case middleware.ValidationError:
-	//             c.String(err.Status, err.Message)
+	//             (*c).String(err.Status, err.Message)
 	//         // in all other cases use default behavior
 	//         default:
 	//             e.DefaultHTTPErrorHandler(err, c)
 	//         }
 	//     }
 
-	// Operations for: "/todos/add"
-	g.POST("/todos/add", AddTodo)
-
-	// Operations for: "/readyz"
-	g.GET("/readyz", GetReady)
-
-	// Operations for: "/events"
-	g.GET("/events", HandleEvents)
-	// Operations for: "/events"
-	g.POST("/events", HandleEvents)
-
-	// Operations for: "/todos/label"
-	g.POST("/todos/label", SetLabel)
-
 	// Operations for: "/"
 	g.GET("/", Root)
 
-	// Operations for: "/todos/:id"
-	g.DELETE("/todos/:id", DeleteTodo)
+	// Operations for: "/events"
 
-	// Operations for: "/infoz"
-	g.GET("/infoz", GetInfo)
+	g.GET("/events", core.HandleEvents)
+	// Operations for: "/events"
 
-	// Operations for: "/slowcall"
-	g.GET("/slowcall", SlowCall)
-
-	// Operations for: "/livez"
-	g.GET("/livez", GetLive)
-
-	// Operations for: "/slowz"
-	g.GET("/slowz", Slow)
-
-	// Operations for: "/robots.txt"
-	g.GET("/robots.txt", GetRobots)
-
-	// Operations for: "/todos"
-	g.GET("/todos", Todos)
+	g.POST("/events", core.HandleEvents)
 
 	// Operations for: "/index.html"
 	g.GET("/index.html", Index)
 
+	// Operations for: "/infoz"
+	g.GET("/infoz", GetInfo)
+
+	// Operations for: "/livez"
+	g.GET("/livez", GetLive)
+
+	// Operations for: "/readyz"
+	g.GET("/readyz", GetReady)
+
+	// Operations for: "/robots.txt"
+	g.GET("/robots.txt", GetRobots)
+
+	// Operations for: "/slowcall"
+	g.GET("/slowcall", SlowCall)
+
+	// Operations for: "/slowz"
+	g.GET("/slowz", Slow)
+
+	// Operations for: "/todos"
+	g.GET("/todos", Todos)
+
+	// Operations for: "/todos/add"
+	g.POST("/todos/add", AddTodo)
+
 	// Operations for: "/todos/done/:id"
 	g.GET("/todos/done/:id", DoneTodo)
+
+	// Operations for: "/todos/label"
+	g.POST("/todos/label", SetLabel)
+
+	// Operations for: "/todos/:id"
+	g.DELETE("/todos/:id", DeleteTodo)
 
 	// Call handler extensions
 	newHandlerExt(e)

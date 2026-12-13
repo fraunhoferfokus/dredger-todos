@@ -21,32 +21,52 @@ var Warn func() *logger.MultiEvent
 var Error func() *logger.MultiEvent
 var Fatal func() *logger.MultiEvent
 var Panic func() *logger.MultiEvent
-var Print func(v ...interface{})
-var Printf func(format string, v ...interface{})
+var Print func(v ...any)
+var Printf func(format string, v ...any)
 
 // Setup the logger with or without debugging
-func Setup(name string, service string, logFilename string, lokiServer string, lokiKey string, labels map[string]string, size int8, timeout int, debug bool) {
+func Setup(name string, service string, logFilename string, logJSON bool, lokiServer string, lokiKey string, labels map[string]string, size int8, timeout int, debug bool) {
 	// the multi logger
 	log = logger.ZeroLog{}
 
-	// Add console logger
-	//
-	console := zerolog.New(zerolog.ConsoleWriter{Out: os.Stderr, TimeFormat: time.RFC3339}).
-		With().
-		Timestamp().
-		Str("service", service).
-		Str("name", name).
-		Logger()
-	if logFilename != "" || lokiServer != "" {
+	if logJSON {
+		// Add JSON logger
+		//
+		json := zerolog.New(os.Stderr).
+			With().
+			Timestamp().
+			Str("service", service).
+			Str("name", name).
+			Logger()
 		if debug {
-			log.AddLoggerDebug(&console)
-		} else if logFilename == "-" {
-			log.AddLoggerInfo(&console)
+			json = json.Level(zerolog.DebugLevel)
 		} else {
-			log.AddLoggerWarn(&console)
+			json = json.Level(zerolog.InfoLevel)
 		}
+		log.AddLoggerInfo(&json)
 	} else {
-		log.AddLoggerInfo(&console)
+		// Add console logger
+		//
+		console := zerolog.New(zerolog.ConsoleWriter{Out: os.Stderr, TimeFormat: time.RFC3339}).
+			With().
+			Timestamp().
+			Str("service", service).
+			Str("name", name).
+			Logger()
+		if debug {
+			console = console.Level(zerolog.DebugLevel)
+			log.AddLoggerDebug(&console)
+		} else if logFilename != "" || lokiServer != "" {
+			console = console.Level(zerolog.InfoLevel)
+			if logFilename == "-" {
+				log.AddLoggerInfo(&console)
+			} else {
+				log.AddLoggerWarn(&console)
+			}
+		} else {
+			console = console.Level(zerolog.InfoLevel)
+			log.AddLoggerInfo(&console)
+		}
 	}
 
 	// Add rotating file logger optionally
@@ -71,8 +91,10 @@ func Setup(name string, service string, logFilename string, lokiServer string, l
 			Str("name", name).
 			Logger()
 		if debug {
+			logger = logger.Level(zerolog.DebugLevel)
 			log.AddLoggerDebug(&logger)
 		} else {
+			logger = logger.Level(zerolog.InfoLevel)
 			log.AddLoggerInfo(&logger)
 		}
 	}
@@ -91,8 +113,10 @@ func Setup(name string, service string, logFilename string, lokiServer string, l
 			Str("name", name).
 			Logger()
 		if debug {
+			logger = logger.Level(zerolog.DebugLevel)
 			log.AddLoggerDebug(&logger)
 		} else {
+			logger = logger.Level(zerolog.InfoLevel)
 			log.AddLoggerInfo(&logger)
 		}
 		log.Info().Msg("Added Loki logger")

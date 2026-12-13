@@ -5,7 +5,7 @@ import (
 	"dredgerTodos/async/subscribers"
 	"dredgerTodos/core/log"
 
-	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v5"
 	"github.com/nats-io/nats.go"
 )
 
@@ -24,6 +24,13 @@ func RegisterHandlers(e *echo.Echo) error {
 	}
 	log.Info().Str("url", nats.DefaultURL).Msg("Connected to NATS")
 
+	receiveDoneToDosub := subscribers.ReceiveDoneToDo(NC)
+	if receiveDoneToDosub == nil {
+		log.Error().Msg("Subscription to todos failed")
+		return nil
+	}
+	subscriptions = append(subscriptions, receiveDoneToDosub)
+
 	receiveAddToDosub := subscribers.ReceiveAddToDo(NC)
 	if receiveAddToDosub == nil {
 		log.Error().Msg("Subscription to todos failed")
@@ -37,13 +44,6 @@ func RegisterHandlers(e *echo.Echo) error {
 		return nil
 	}
 	subscriptions = append(subscriptions, receiveDeleteToDosub)
-
-	receiveDoneToDosub := subscribers.ReceiveDoneToDo(NC)
-	if receiveDoneToDosub == nil {
-		log.Error().Msg("Subscription to todos failed")
-		return nil
-	}
-	subscriptions = append(subscriptions, receiveDoneToDosub)
 
 	return nil
 }

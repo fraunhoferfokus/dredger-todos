@@ -2,6 +2,6 @@
 package entities
 
 type MsgDoneToDo struct {
-	Id    int    `json:"Id" yaml:"Id" xml:"Id"`
-	Label string `json:"Label" yaml:"Label" xml:"Label"`
+	Id    int    `json:"Id" yaml:"Id" xml:"Id" form:"Id"`
+	Label string `json:"Label" yaml:"Label" xml:"Label" form:"Label"`
 }
