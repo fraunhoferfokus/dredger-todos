@@ -19,7 +19,8 @@ func ReceiveAddToDo(nc *nats.Conn) *nats.Subscription {
 			return
 		}
 
-		// buisness logic
+		// connect to your business logic
+		DoReceiveAddToDo(data)
 	})
 	if err != nil {
 		log.Error().Err(err).Msg("NATS subscribe to todos.addToDo failed")

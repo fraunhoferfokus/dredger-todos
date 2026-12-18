@@ -19,7 +19,8 @@ func ReceiveDeleteToDo(nc *nats.Conn) *nats.Subscription {
 			return
 		}
 
-		// buisness logic
+		// connect to your business logic
+		DoReceiveDeleteToDo(data)
 	})
 	if err != nil {
 		log.Error().Err(err).Msg("NATS subscribe to todos.deleteToDo failed")
